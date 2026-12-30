@@ -14,6 +14,13 @@ You should have received a copy of the GNU General Public License
 along with this program; see the file COPYING.  If not, write to
 the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
+/* Workaround für Imake-Templates, die noch _BSD_SOURCE/_SVID_SOURCE setzen */
+#undef _BSD_SOURCE
+#undef _SVID_SOURCE
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE
+#endif
+
 #define USE_PIPE
 
 #include <errno.h>
