@@ -107,7 +107,7 @@ int IOErrorHandler(Display *display)
   return 0;
 }
 
-void TimerHandler()
+void TimerHandler(int sig)
 {
   takt = True;
   signal(SIGALRM, &TimerHandler);
@@ -118,7 +118,7 @@ void TimerHandler()
   if (++zaehler == STEP_MAX) zaehler = 0;
   /*if ((zaehler == 1) && iconmove && (!in_handle_icon)) Handle_Icon();*/
   if (zaehler == 1) icontakt = True;
-} /* TimerHandler() */
+} /* TimerHandler(int sig) */
 
 int My_USleep(unsigned long usec)
 {
