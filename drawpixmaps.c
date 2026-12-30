@@ -102,9 +102,10 @@ Pixmap MakePixmap(char **pixmap_xpm, int mag)
   return(pixmap);
 } /* Pixmap MakePixmap(char **pixmap_xpm, int mag) */
 
-Pixmap XCreateMagBitmapFromData(data, width, height, mag)
-unsigned char *data;
-unsigned int width, height, mag;
+Pixmap XCreateMagBitmapFromData(unsigned char *data,
+                                 unsigned int width,
+                                 unsigned int height,
+                                 unsigned int mag)
 {
   /*char *imdata;*/
   XImage *image;
@@ -155,7 +156,8 @@ unsigned int width, height, mag;
   XFreeGC(display, gc);
 
   return(pixmap);
-} /* Pixmap XCreateMagBitmapFromData(data, width, height, mag) */
+} /* Pixmap XCreateMagBitmapFromData(unsigned char *data, unsigned int width,
+                                     unsigned int height, unsigned int mag) */
 
 void CreateImage()
 {
