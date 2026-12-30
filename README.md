@@ -39,7 +39,6 @@ sudo apt install xutils-dev libx11-dev libxext-dev make gcc
 git clone https://github.com/tikkel/xdigger.git
 cd xdigger
 xmkmf
-sed -i 's/-D_BSD_SOURCE -D_SVID_SOURCE/-D_DEFAULT_SOURCE/g' Makefile
 make
 ./xdigger -3 -vert240 -d
 ```
@@ -53,7 +52,6 @@ sudo pacman -S --needed base-devel imake libx11 libxext
 git clone https://github.com/tikkel/xdigger.git
 cd xdigger
 xmkmf
-sed -i 's/-D_BSD_SOURCE -D_SVID_SOURCE/-D_DEFAULT_SOURCE/g' Makefile
 make
 ./xdigger -3 -vert240 -d
 ```
