@@ -60,11 +60,13 @@ make
 
 Optional sound: `sudo pacman -S osspd osspd-pulseaudio`
 
-### System install (both distributions)
+### System install/uninstall (both distributions)
 
 ```bash
 sudo make install
 sudo make install.man
+make uninstall
+make uninstall.man
 ```
 
 <hr>
