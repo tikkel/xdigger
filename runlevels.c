@@ -14,6 +14,13 @@ You should have received a copy of the GNU General Public License
 along with this program; see the file COPYING.  If not, write to
 the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
+/* Workaround fÃ¼r Imake-Templates, die noch _BSD_SOURCE/_SVID_SOURCE setzen */
+#undef _BSD_SOURCE
+#undef _SVID_SOURCE
+#ifndef _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE
+#endif
+
 #include <stdio.h>
 #include <string.h>
 #include <sys/time.h>
@@ -1765,7 +1772,7 @@ void Handle_ButtonPressEvent_mainwindow(XButtonEvent *xbutton)
   {
     if ((auswahl_id[i] == ID_GHOST) && (Anzahl_Ghosts() >= MAX_GHOSTS))
     {
-      fprintf(stderr, "%s: You can´t have more than 16 ghosts.\n", progname);
+      fprintf(stderr, "%s: You canÂ´t have more than 16 ghosts.\n", progname);
     }
     else
     {
@@ -1797,7 +1804,7 @@ void Handle_MotionEvent_mainwindow(XMotionEvent *xmotion)
     if ((auswahl_id[last_pressed_button] == ID_GHOST) &&
         (Anzahl_Ghosts() >= MAX_GHOSTS))
     {
-      fprintf(stderr, "%s: You can´t have more than 16 ghosts.\n", progname);
+      fprintf(stderr, "%s: You canÂ´t have more than 16 ghosts.\n", progname);
     }
     else
     {
