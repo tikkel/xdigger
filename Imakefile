@@ -39,3 +39,15 @@ install::
 	$(MKDIRHIER) XDIGGER_HISCORE_DIR
 	touch XDIGGER_HISCORE_DIR/xdigger.hiscore
 	chmod a+w XDIGGER_HISCORE_DIR/xdigger.hiscore
+
+/* Uninstall - Dateien, für die Imake keine eigenen Regeln erzeugt */
+uninstall::
+	$(RM) $(BINDIR)/xdigger
+	$(RM) XDIGGER_HISCORE_DIR/xdigger.hiscore
+
+uninstall.man::
+	$(RM) $(MANDIR)/xdigger.$(MANSUFFIX)
+	$(RM) $(MANDIR)/xdigger.$(MANSUFFIX).gz
+	$(RM) $(MANDIR)/xdigger.$(MANSUFFIX).bz2
+	$(RM) $(MANDIR)/xdigger.$(MANSUFFIX).xz
+	$(RM) $(MANDIR)/xdigger.$(MANSUFFIX).zst
