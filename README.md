@@ -27,6 +27,32 @@ The levels were developed by Thomas Carstens, Andrea Ernert, Martin Guth, Alexan
 
 <hr>
 
+## Parameters and options
+
+Run `./xdigger --help` to show the built-in help.
+
+| Option | Description |
+| --- | --- |
+| `-display display` | Connect to an X11 display. |
+| `-N` | Set the window size multiplier, where `-1` is 320×256, `-2` 640×512 (default), `-3` 960×768, and `-4` 1280×1024. |
+| `-iconmove` / `-noiconmove` | Enable or disable icon changes while playing. |
+| `-blink` / `-noblink` | Enable or disable diamond blinking. |
+| `-vert240` | Use a vertical resolution of 240 instead of 256. |
+| `-standardcolor` | Use the standard X11 color allocation. |
+| `-sound device` | Select sound: `dsp`, `audio`, `xbell`, `rplay`, `nas`, `auto`, or `off`. |
+| `--nosound` | Disable sound. |
+| `-levelfilename file` or `-f file` | Start with a specific level file. |
+| `--laszlo` | Enable Laszlo mode. |
+| `-d` | Enable debug output. |
+| `-v`, `--version` | Show the XDigger version. |
+| `-?`, `-h`, `--help` | Show command-line help. |
+
+Example:
+
+```bash
+./xdigger -3 -vert240 -d
+```
+
 ## Build and run
 
 XDigger is a classic X11 program. Under Wayland it runs via XWayland
