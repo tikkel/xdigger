@@ -1,0 +1,16 @@
+Source: xdigger
+Section: games
+Priority: optional
+Maintainer: Marko Klingner <dr.tikkel@gmail.com>
+Build-Depends: debhelper-compat (= 13), xutils-dev, libx11-dev, libxext-dev, libpipewire-0.3-dev, pkg-config, make, gcc
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://github.com/tikkel/xdigger
+
+Package: xdigger
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: classic Digger game for X11
+ XDigger is the X11 version of the classic Digger game originally
+ developed for the KC85 systems. It includes level play, a level editor,
+ PipeWire and legacy audio support.

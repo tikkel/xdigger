@@ -10,7 +10,7 @@ Jan Fricke (fricke@rz.uni-greifswald.de) (KC85-sound emulation)<br>
 ## XDigger is the X-version of the (KC85-)Digger game. You are a little (digger-)man and have to collect diamonds.
 
 Digger was originally developed for the KC 85/3 and KC 85/4.<br>
-The program code was by Alexander Lang, the graphics were by Martin Guth, the titlegraphic by Stefan Dahlke.<br>
+The program code was by Alexander Lang, the graphics were by Martin Guth, and the title graphic was by Stefan Dahlke.<br>
 The levels were developed by Thomas Carstens, Andrea Ernert, Martin Guth, Alexander Lang and Heiko Schade.
 
 * The <b>arrow keys</b> will move the man
@@ -18,15 +18,15 @@ The levels were developed by Thomas Carstens, Andrea Ernert, Martin Guth, Alexan
 * <b>x</b> or <b>m</b> returns to the main menu
 * <b>q</b> exits the game
 * <b>+</b> and <b>-</b> will change the size of the window
-* At startscreen: <b>p</b> for play, <b>l</b> for Levelpreview and <b>e</b> for Leveleditor
+* At the start screen: <b>p</b> for play, <b>l</b> for level preview and <b>e</b> for level editor
 
 <hr>
 
-<b>Startscreen</b><br>
+<b>Start screen</b><br>
 <img src="./screenshots/digger_startscreen.png"/><br>
-<b>Ingame</b><br>
+<b>In game</b><br>
 <img src="./screenshots/digger_ingame.png"/><br>
-<b>Leveleditor</b><br>
+<b>Level editor</b><br>
 <img src="./screenshots/digger_leveleditor.png"/>
 
 <hr>
@@ -74,11 +74,11 @@ make
 ./xdigger -3 -vert240 -d
 ```
 
-`libpipewire-0.3-dev` und `pkg-config` werden für die PipeWire-Soundausgabe
-benötigt. PipeWire ist seit Ubuntu 22.10 der Standard-Soundserver und wird
-von `-sound auto` automatisch bevorzugt.
+`libpipewire-0.3-dev` and `pkg-config` are required for PipeWire sound output.
+PipeWire has been the default sound server on Ubuntu since 22.10 and is
+preferred automatically by `-sound auto`.
 
-Legacy sound (optional, für OSS-Emulation): `sudo apt install libfuse2 osspd osspd-pulseaudio`
+Legacy sound (optional, for OSS emulation): `sudo apt install libfuse2 osspd osspd-pulseaudio`
 
 ### CachyOS / Arch
 
@@ -91,12 +91,12 @@ make
 ./xdigger -3 -vert240 -d
 ```
 
-Das Paket `pipewire` enthält die Header (`libpipewire-0.3`) und wird für die
-PipeWire-Soundausgabe benötigt. `pkg-config` (`pkgconf`) ist Teil von
-`base-devel`. Auf CachyOS/Arch ist PipeWire bereits der Standard-Soundserver
-und wird von `-sound auto` automatisch bevorzugt.
+The `pipewire` package contains the headers (`libpipewire-0.3`) required for
+PipeWire sound output. `pkg-config` (`pkgconf`) is part of `base-devel`.
+PipeWire is already the standard sound server on CachyOS/Arch and is preferred
+automatically by `-sound auto`.
 
-Legacy sound (optional, für OSS-Emulation): `sudo pacman -S osspd osspd-pulseaudio`
+Legacy sound (optional, for OSS emulation): `sudo pacman -S osspd osspd-pulseaudio`
 
 ### System install/uninstall (both distributions)
 
@@ -107,9 +107,82 @@ make uninstall
 make uninstall.man
 ```
 
+### Build packages
+
+The repository contains packaging files for Debian and CachyOS/Arch Linux.
+Do not publish a package without testing it in a clean environment or virtual machine.
+
+#### Debian package
+
+Install the Debian packaging tools and build the binary package:
+
+```bash
+sudo apt install build-essential debhelper devscripts xutils-dev libx11-dev libxext-dev \
+  libpipewire-0.3-dev pkg-config
+cd xdigger
+dpkg-buildpackage --no-sign -b
+```
+
+The package is created in the parent directory, for example:
+
+```text
+xdigger_1.0.11-1_amd64.deb
+```
+
+Test installation and removal in a Debian or Ubuntu environment:
+
+```bash
+sudo apt install ../xdigger_1.0.11-1_amd64.deb
+xdigger --help
+sudo apt remove xdigger
+```
+
+Optional package checks:
+
+```bash
+lintian ../xdigger_1.0.11-1_amd64.deb
+```
+
+#### CachyOS / Arch package
+
+From the repository directory, install missing build dependencies and create the package:
+
+```bash
+sudo pacman -S --needed base-devel imake libx11 libxext pipewire
+cd xdigger
+makepkg -s
+```
+
+The package file is created in the project directory, for example:
+
+```text
+xdigger-1.0.11-1-x86_64.pkg.tar.zst
+```
+
+Install and test the package:
+
+```bash
+sudo pacman -U xdigger-1.0.11-1-x86_64.pkg.tar.zst
+xdigger --help
+xdigger -4 -vert240
+```
+
+Verify the installed files and package metadata:
+
+```bash
+pacman -Qi xdigger
+pacman -Ql xdigger
+```
+
+Remove the test installation with:
+
+```bash
+sudo pacman -R xdigger
+```
+
 ## Levels created by ##
 
-| Level | Autor |
+| Level | Author |
 | ---: | :--- |
 | 1 | Heiko Schade |
 | 2 | Heiko Schade |
