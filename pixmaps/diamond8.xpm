@@ -1,0 +1,23 @@
+/* XPM */
+static char * diamond8_xpm[] = {
+"16 16 3 1",
+"a c #030205",
+"b c #E7E95D",
+"c c #CD871B",
+"aaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaa",
+"aaaabaaaaabaaaaa",
+"aaacccccccccaaaa",
+"aacccccccccccaaa",
+"acccccccccccccaa",
+"ccaaaaaaaaaaaaca",
+"aaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaa",
+"aaaaaaaaaaaaaaaa",
+"aaaacaaaaacaaaaa",
+"aaaaacccccaaaaaa",
+"aaaaaacccaaaaaaa"
+};

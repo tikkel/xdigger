@@ -73,6 +73,8 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 #define F_DIAMOND_BLINK5    0x06
 #define F_DIAMOND_BLINK6    0x07
 #define F_DIAMOND_BLINK7    0x08
+#define F_DIAMOND_BLINK8    0x09
+#define F_DIAMOND_BLINK9    0x0a
 
 #define ADIGGERN 0
 #define ADIGGERL 1
@@ -84,7 +86,7 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 #define AGHOSTU 1
 #define AGHOSTR 2
 #define AGHOSTL 3
-#define TGHOST180  0   /* ghosttype 180° */
+#define TGHOST180  0   /* ghosttype 180ï¿½ */
 #define TGHOST90L  1
 #define TGHOST90LR 2
 #define TGHOST90R  3

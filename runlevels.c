@@ -137,6 +137,10 @@ unsigned char id2pixmap_id(int id, int flags)
           case F_DIAMOND_BLINK3:   return(PXID_DIAMOND_BLINK3);
           case F_DIAMOND_BLINK4:   return(PXID_DIAMOND_BLINK4);
           case F_DIAMOND_BLINK5:   return(PXID_DIAMOND_BLINK5);
+          case F_DIAMOND_BLINK6:   return(PXID_DIAMOND_BLINK6);
+          case F_DIAMOND_BLINK7:   return(PXID_DIAMOND_BLINK7);
+          case F_DIAMOND_BLINK8:   return(PXID_DIAMOND_BLINK8);
+          case F_DIAMOND_BLINK9:   return(PXID_DIAMOND_BLINK9);
         }
       }
     case ID_WALL : return(PXID_WALL);
@@ -833,25 +837,24 @@ void StoneDiamondStep()
   }  
 } /* StoneDiamondStep() */
 
-int fdiamondblinksequence[6] = 
-/*{F_DIAMOND_BLINK0, F_DIAMOND_BLINK1, F_DIAMOND_BLINK2, F_DIAMOND_BLINK3,
- F_DIAMOND_BLINK4, F_DIAMOND_BLINK5, F_DIAMOND_BLINK6, F_DIAMOND_BLINK7};*/
-{F_DIAMOND_BLINK5, F_DIAMOND_BLINK4, F_DIAMOND_BLINK3, F_DIAMOND_BLINK2,
- F_DIAMOND_BLINK1, F_DIAMOND_BLINK0};
+int fdiamondblinksequence[10] =
+{F_DIAMOND_BLINK0, F_DIAMOND_BLINK1, F_DIAMOND_BLINK2, F_DIAMOND_BLINK3,
+ F_DIAMOND_BLINK4, F_DIAMOND_BLINK5, F_DIAMOND_BLINK6, F_DIAMOND_BLINK7,
+ F_DIAMOND_BLINK8, F_DIAMOND_BLINK9};
 
-int fdiamondblinksequenceidx;
+int fdiamondblinksequenceidx = -1;
 
 void DiamondBlinkStep()
 {
   int x, y;
 
-  if (++fdiamondblinksequenceidx == 6) fdiamondblinksequenceidx = 0;
+  if (++fdiamondblinksequenceidx == 10) fdiamondblinksequenceidx = 0;
   for (y=0; y<=13; y++) for (x=0; x<=19; x++)
   {
     if (field[x][y].id == ID_DIAMOND)
     {
       field[x][y].flags = (field[x][y].flags & !F_DIAMOND_BLINKMASK) | 
-        fdiamondblinksequence[(fdiamondblinksequenceidx+4*y)%6];
+        fdiamondblinksequence[fdiamondblinksequenceidx];
       field[x][y].pixmap_id = 
 	id2pixmap_id(field[x][y].id, field[x][y].flags);
       field[x][y].todraw = True;

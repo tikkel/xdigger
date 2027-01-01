@@ -1,3 +1,9 @@
+27/01/02
+  - added KC85-like diamond blink sequences
+      * add diamond6.xpm through diamond9.xpm (frames 6-9 of 10)
+      * now 10 animation steps (was 6)
+      * Hsync effect: 5 lines black, 1 line shifted up
+
 27/01/01
   - added native PipeWire sound output (SD_PIPEWIRE)
   - option -sound pipewire and --pipewire to select it explicitly

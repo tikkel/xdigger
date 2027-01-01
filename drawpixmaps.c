@@ -200,6 +200,10 @@ void Make16x16Pixmaps()
   pixmaps[PXID_DIAMOND_BLINK3]   = MakePixmap(diamond3_xpm, xpmmag);
   pixmaps[PXID_DIAMOND_BLINK4]   = MakePixmap(diamond4_xpm, xpmmag);
   pixmaps[PXID_DIAMOND_BLINK5]   = MakePixmap(diamond5_xpm, xpmmag);
+  pixmaps[PXID_DIAMOND_BLINK6]   = MakePixmap(diamond6_xpm, xpmmag);
+  pixmaps[PXID_DIAMOND_BLINK7]   = MakePixmap(diamond7_xpm, xpmmag);
+  pixmaps[PXID_DIAMOND_BLINK8]   = MakePixmap(diamond8_xpm, xpmmag);
+  pixmaps[PXID_DIAMOND_BLINK9]   = MakePixmap(diamond9_xpm, xpmmag);
   pixmaps[PXID_WALL]             = MakePixmap(wall_xpm, xpmmag);
   pixmaps[PXID_DIGGER]           = MakePixmap(digger_xpm, xpmmag);
   pixmaps[PXID_DIGGER_LEFT0]     = MakePixmap(digger_left0_xpm, xpmmag);

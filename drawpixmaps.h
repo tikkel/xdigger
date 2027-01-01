@@ -69,7 +69,11 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 #define PXID_GHOST_UP_LR      49
 #define PXID_GHOST_LEFT_LR    50
 #define PXID_GHOST_RIGHT_LR   51
-#define CountPixmaps          52
+#define PXID_DIAMOND_BLINK6   52
+#define PXID_DIAMOND_BLINK7   53
+#define PXID_DIAMOND_BLINK8   54
+#define PXID_DIAMOND_BLINK9   55
+#define CountPixmaps          56
 
 #define PXID_ICON_NOTHING      0
 #define PXID_ICON_DIGGER       1
