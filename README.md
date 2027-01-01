@@ -180,6 +180,17 @@ Remove the test installation with:
 sudo pacman -R xdigger
 ```
 
+Before committing, remove the generated build and package artifacts:
+
+```bash
+rm -rf pkg src xdigger
+rm -f *.pkg.tar.zst *.pkg.tar.zst.sig
+make clean
+git status --short
+```
+
+Do not remove the package file if it should be kept separately for a GitHub release.
+
 ## Levels created by ##
 
 | Level | Author |
