@@ -53,6 +53,12 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 #include <audio/audiolib.h>
 #include <audio/soundlib.h>
 #endif
+#ifdef SOUND_PIPEWIRE
+#include <pipewire/pipewire.h>
+#include <spa/param/audio/format-utils.h>
+#include <spa/utils/ringbuffer.h>
+#include <pthread.h>
+#endif
 #include "xdigger.h"
 #include "sound.h"
 
@@ -198,70 +204,110 @@ void Create_SND_Header(char *header, unsigned long data_size)
   header[4] = 0; header[5] = 0; header[6] = 0; header[7] = 24;
   header[8] = data_size >> 24; header[9] = data_size >> 16;
   header[10] = data_size >> 8; header[11] = data_size;
-  header[12] = 0; header[13] = 0; header[14] = 0; header[15] = 1;
+  header[12] = 0; header[13] = 0; header[14] = 0; header[15] = 2;  /* linear 8-bit PCM */
   header[16] = sample_rate >> 24; header[17] = sample_rate >> 16;
   header[18] = sample_rate >> 8; header[19] = sample_rate;
   header[20] = 0; header[21] = 0; header[22] = 0; header[23] = 1;
 }
 
+typedef struct {
+  int tc;      /* Zeitkonstante (1..256) */
+  int count;   /* Anzahl Halbwellen (ISR-Modell) */
+  int freq;    /* CTC-Frequenz: VT16 oder VT256 */
+} TonStep;
+
+/* KC85-treue Hilfsfunktion: exakte Fließkomma-Zeit, half-wave counting */
+static int Fill_TonBuffer_KC85_impl(char *buf, int ton_low, int ton_high, int rate,
+                                  int offset, const TonStep *steps, int nsteps)
+{
+  double total_time = 0.0;
+  int s, total_samples;
+  double time = 0.0;
+  int pos;
+  int peak = ton_low;
+
+  for (s = 0; s < nsteps; s++)
+    total_time += (double)rate / steps[s].freq * steps[s].tc * steps[s].count;
+
+  total_samples = (int)(total_time + 0.5);
+  if (total_samples + offset > 2000) total_samples = 2000 - offset;
+
+  pos = offset;
+  for (s = 0; s < nsteps; s++)
+  {
+    int c;
+    for (c = 0; c < steps[s].count; c++)
+    {
+      int end;
+      time += (double)rate / steps[s].freq * steps[s].tc;
+      end = offset + (int)(time + 0.5);
+      if (end > offset + total_samples) end = offset + total_samples;
+      while (pos < end) buf[pos++] = (char)peak;
+      peak = ton_low + ton_high - peak;
+    }
+  }
+  return total_samples;
+}
+
 void Fill_TonBuffer(int ton_low, int ton_high, int rate, Bool sndheader)
 {
+  /* KC85-treue CTC-Synthese:
+   * - N Interrupts = N-1 Halbwellen (Init-FF ist DC, nur Übergänge klingen)
+   * - ISR-Latenz: count = ceil(12/tc) Halbwellen pro TC
+   * - exakte Fließkomma-Zeit (statt Integer-Division)
+   */
+  int offset = sndheader ? 24 : 0;
+  TonStep step_steps[1];
+  TonStep stone_steps[19];
+  TonStep diamond_steps[63];
+  int i;
 
-  int i, j, k, n, offset;
-  unsigned char augenblicklicherpeak;
+  /* TON_SCHRITT: 1 Halbwelle, TC=64, VT256 (heller Klick) */
+  step_steps[0].tc    = 0x40;
+  step_steps[0].count = 1;
+  step_steps[0].freq  = KC_CTC_FREQ_VT256;
+  ton_laenge[TON_SCHRITT] = Fill_TonBuffer_KC85_impl(
+    ton_buffer[TON_SCHRITT], ton_low, ton_high, rate, offset, step_steps, 1);
 
-  if (sndheader) offset = 24; else offset = 0;
-
-  /* TON_SCHRITT */
-  augenblicklicherpeak=ton_low;
-  for (i=0,j=2; j>0; j--) {
-    for(k=0; k<0x40; k++) {
-      for (n=0+offset; n <= ( rate / KC_CTC_FREQ_VT256 <<0 ); n++)
-        ton_buffer[TON_SCHRITT][ ( rate * i / KC_CTC_FREQ_VT256 <<0 ) + n ] = augenblicklicherpeak;
-      i++;
-    }
-    augenblicklicherpeak = ton_low + ton_high - augenblicklicherpeak;
+  /* TON_STEINE: 19 TCs (255, 256, 1..17), count=ceil(12/tc), VT16 */
+  stone_steps[0].tc = 255;  stone_steps[0].count = 1;  stone_steps[0].freq = KC_CTC_FREQ_VT16;
+  stone_steps[1].tc = 256;  stone_steps[1].count = 1;  stone_steps[1].freq = KC_CTC_FREQ_VT16;
+  for (i = 0; i < 17; i++) {
+    int tc = i + 1;
+    stone_steps[2 + i].tc    = tc;
+    stone_steps[2 + i].count = (12 + tc - 1) / tc;   /* ceil(12/tc) */
+    stone_steps[2 + i].freq  = KC_CTC_FREQ_VT16;
   }
-  ton_laenge[TON_SCHRITT] = (rate * (i-1) / KC_CTC_FREQ_VT256 <<0) + n-1;
+  ton_laenge[TON_STEINE] = Fill_TonBuffer_KC85_impl(
+    ton_buffer[TON_STEINE], ton_low, ton_high, rate, offset, stone_steps, 19);
 
-  /* TON_STEINE */
-  augenblicklicherpeak=ton_low;
-  for (i=0,j=0x0ff; ; j++) {
-    if (j > 256) j = 1;
-    if (j == 0x12) break; //j^TC-Reihe: 255,256,1...18 (^0x14 loops)
-    for(k=0;k<j;k++){
-      for (n = 0; n <= ( rate / KC_CTC_FREQ_VT16 <<0 ); n++)
-        ton_buffer[TON_STEINE][ ( rate * i / KC_CTC_FREQ_VT16 <<0 ) + n ] = augenblicklicherpeak;
-      i++;
-    }
-    augenblicklicherpeak = ton_low + ton_high - augenblicklicherpeak;
+  /* TON_DIAMANT: 63 TCs (64..2), count=ceil(12/tc), VT16 */
+  for (i = 0; i < 63; i++) {
+    int tc = 64 - i;
+    diamond_steps[i].tc    = tc;
+    diamond_steps[i].count = (12 + tc - 1) / tc;
+    diamond_steps[i].freq  = KC_CTC_FREQ_VT16;
   }
-  ton_laenge[TON_STEINE] = (rate * (i-1) / KC_CTC_FREQ_VT16 <<0) + n-1;
-
-  /* TON_DIAMANT */
-  augenblicklicherpeak=ton_low;
-  for (i=0,j=0x40; j>0; j--) {
-    for(k=0;k<j;k++) {
-      for (n = 0; n <= ( rate / KC_CTC_FREQ_VT16 <<0 ); n++)
-        ton_buffer[TON_DIAMANT][ ( rate * i / KC_CTC_FREQ_VT16 <<0 ) + n ] = augenblicklicherpeak;
-      i++;
-    }
-    augenblicklicherpeak = ton_low + ton_high - augenblicklicherpeak;
-  }
-  ton_laenge[TON_DIAMANT] = (rate * (i-1) / KC_CTC_FREQ_VT16 <<0) + n-1;
+  ton_laenge[TON_DIAMANT] = Fill_TonBuffer_KC85_impl(
+    ton_buffer[TON_DIAMANT], ton_low, ton_high, rate, offset, diamond_steps, 63);
 
   if (sndheader)
     {
-      Create_SND_Header(ton_buffer[TON_SCHRITT], ton_laenge[TON_SCHRITT]);
-      Create_SND_Header(ton_buffer[TON_STEINE], ton_laenge[TON_STEINE]);
+      Create_SND_Header(ton_buffer[TON_SCHRITT],  ton_laenge[TON_SCHRITT]);
+      Create_SND_Header(ton_buffer[TON_STEINE],  ton_laenge[TON_STEINE]);
       Create_SND_Header(ton_buffer[TON_DIAMANT], ton_laenge[TON_DIAMANT]);
     }
-  
-} /* Fill_TonBuffer(int ton_low, int ton_high, int korrektur, Bool sndheader)*/
+} /* Fill_TonBuffer */
+
+#include "sound_pipewire.inc"
 
 #ifdef linux
 Bool Check_DSP(Bool msg)
 {
+  /* Wird der Check aus dem SD_AUTO-Pfad aufgerufen, aber ein anderer
+   * Sounddienst ist bereits aktiv? Dann nicht ueberschreiben. */
+  if (sound_device != SD_AUTO && sound_device != SD_DSP) return False;
+
   int fd;
   int rate = TON_DSP_RATE;
   int channels = 1;
@@ -289,6 +335,10 @@ Bool Check_DSP(Bool msg)
 
 Bool Check_SUN_Audio(Bool msg)
 {
+  /* Wird der Check aus dem SD_AUTO-Pfad aufgerufen, aber ein anderer
+   * Sounddienst ist bereits aktiv? Dann nicht ueberschreiben. */
+  if (sound_device != SD_AUTO && sound_device != SD_AUDIO) return False;
+
   int fd;
 
   fd = open("/dev/audio", O_WRONLY, 0);
@@ -309,6 +359,10 @@ Bool Check_SUN_Audio(Bool msg)
 #ifdef SOUND_NAS
 Bool Check_NAS(Bool msg)
 {
+  /* Wird der Check aus dem SD_AUTO-Pfad aufgerufen, aber ein anderer
+   * Sounddienst ist bereits aktiv? Dann nicht ueberschreiben. */
+  if (sound_device != SD_AUTO && sound_device != SD_NAS) return False;
+
   int i, sample_rate;
   
   auserver = AuOpenServer(display_name, 0, NULL, 0, NULL, NULL);
@@ -350,6 +404,10 @@ Bool Check_NAS(Bool msg)
 
 Bool Check_XBell(Bool msg)
 {
+  /* Wird der Check aus dem SD_AUTO-Pfad aufgerufen, aber ein anderer
+   * Sounddienst ist bereits aktiv? Dann nicht ueberschreiben. */
+  if (sound_device != SD_AUTO && sound_device != SD_XBELL) return False;
+
   sound_device = SD_XBELL;
   if (debug) fprintf(stderr, "%s: sound is xbell\n", progname);
   return(True);
@@ -384,9 +442,12 @@ void sound_init()
     if (XDisplay_is_on_Localhost())
     {
       if (debug) fprintf(stderr, "%s: XDisplay is on localhost\n", progname);
+#ifdef SOUND_PIPEWIRE
+      if (sound_device == SD_AUTO) Check_PipeWire(False);
+#endif
 #ifdef SOUND_DSP_AUDIO
 #ifdef linux
-      Check_DSP(False);
+      if (sound_device == SD_AUTO) Check_DSP(False);
 #endif
       if (sound_device == SD_AUTO) Check_SUN_Audio(False);
 #endif
@@ -410,6 +471,12 @@ void sound_init()
   }
   else
   {
+#ifdef SOUND_PIPEWIRE
+    if (sound_device == SD_PIPEWIRE)
+    {
+      if (!Check_PipeWire(True)) sound_device = SD_NONE;
+    }
+#endif
 #ifdef SOUND_DSP_AUDIO
 #ifdef linux
     if (sound_device == SD_DSP)
@@ -479,6 +546,13 @@ void Play_NAS_Sound(char ton_typ)
 
 void sound(char ton_typ)
 {
+#ifdef SOUND_PIPEWIRE
+  if (sound_device == SD_PIPEWIRE)
+    {
+      Play_PipeWire_Sound(ton_typ);
+    }
+#endif
+
 #ifdef SOUND_DSP_AUDIO
 
   if (soundserver_started) 
@@ -540,6 +614,17 @@ void sound(char ton_typ)
 
 void sound_done()
 {
+#ifdef SOUND_PIPEWIRE
+  if (sound_device == SD_PIPEWIRE)
+    {
+      if (pw_loop) pw_main_loop_quit(pw_loop);
+      if (pw_thread_started) { pthread_join(pw_thread, NULL); pw_thread_started = False; }
+      if (pw_stream) { pw_stream_destroy(pw_stream); pw_stream = NULL; }
+      if (pw_loop)   { pw_main_loop_destroy(pw_loop); pw_loop = NULL; }
+      pw_deinit();
+    }
+#endif
+
 #ifdef SOUND_DSP_AUDIO
 
   if (soundserver_started)

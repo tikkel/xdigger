@@ -20,7 +20,7 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 
 #include <X11/Xlib.h>
 
-#define VERSION "1.0.10"
+#define VERSION "1.0.11"
 
 #define main_win_title "XDigger"
 #define border_width 5

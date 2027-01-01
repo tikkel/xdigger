@@ -29,4 +29,7 @@ the Free Software Foundation, 675 Mass Ave, Cambridge, MA 02139, USA.  */
 /* use NAS = Network Audio System: */
 /* #define SOUND_NAS */
 
+/* use PipeWire (preferred on modern desktops) */
+#define SOUND_PIPEWIRE
+
 #endif

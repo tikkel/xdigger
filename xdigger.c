@@ -343,6 +343,9 @@ void Version()
 void Help()
 {
   printf("Usage: xdigger [-display display] [-1|2|3|...] [-noblink] [-noiconmove] [-vert240] [-sound ");
+#ifdef SOUND_PIPEWIRE
+  printf("pipewire|");
+#endif
 #ifdef SOUND_DSP_AUDIO
 #ifdef linux
   printf("dsp|");
@@ -382,6 +385,9 @@ int main(int argc, char **argv)
             i++;
             if(i == argc) Help();
             if(!strcmp(argv[i], "auto")) sound_device = SD_AUTO; else
+#ifdef SOUND_PIPEWIRE
+            if(!strcmp(argv[i], "pipewire")) sound_device = SD_PIPEWIRE; else
+#endif
 #ifdef SOUND_RPLAY
             if(!strcmp(argv[i], "rplay")) sound_device = SD_RPLAY; else
 #endif
@@ -394,7 +400,8 @@ int main(int argc, char **argv)
                       "xdigger for NAS-support\n", progname);
               exit(1);
             }
-#endif            
+            else
+#endif
 #ifdef SOUND_DSP_AUDIO
 #ifdef linux
             if(!strcmp(argv[i], "dsp")) sound_device = SD_DSP; else
@@ -406,6 +413,9 @@ int main(int argc, char **argv)
                !strcmp(argv[i], "none")) sound_device = SD_NONE; else Help();
           } else
       if (!strcmp(argv[i], "--nosound")) sound_device = SD_NONE; else
+#ifdef SOUND_PIPEWIRE
+      if (!strcmp(argv[i], "--pipewire")) sound_device = SD_PIPEWIRE; else
+#endif
       if (!strcmp(argv[i], "-iconmove") ||
 	  !strcmp(argv[i], "--iconmove")) iconmove = True; else
       if (!strcmp(argv[i], "-noiconmove") ||

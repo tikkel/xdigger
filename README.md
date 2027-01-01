@@ -3,6 +3,10 @@
 
 # XDigger is a game for UNIX-XWindows.
 
+Original programmed by:<br>
+Alexander Lang (lang@mueritz-comp.de)<br>
+Jan Fricke (fricke@rz.uni-greifswald.de) (KC85-sound emulation)<br>
+
 ## XDigger is the X-version of the (KC85-)Digger game. You are a little (digger-)man and have to collect diamonds.
 
 Digger was originally developed for the KC 85/3 and KC 85/4.<br>
@@ -39,7 +43,8 @@ Run `./xdigger --help` to show the built-in help.
 | `-blink` / `-noblink` | Enable or disable diamond blinking. |
 | `-vert240` | Use a vertical resolution of 240 instead of 256. |
 | `-standardcolor` | Use the standard X11 color allocation. |
-| `-sound device` | Select sound: `dsp`, `audio`, `xbell`, `rplay`, `nas`, `auto`, or `off`. |
+| `-sound device` | Select sound: `pipewire`, `dsp`, `audio`, `xbell`, `rplay`, `nas`, `auto`, or `off`. `auto` prefers PipeWire when available. |
+| `--pipewire` | Shortcut for `-sound pipewire`. |
 | `--nosound` | Disable sound. |
 | `-levelfilename file` or `-f file` | Start with a specific level file. |
 | `--laszlo` | Enable Laszlo mode. |
@@ -61,7 +66,7 @@ automatically. Copy the block for your distribution.
 ### Ubuntu / Debian
 
 ```bash
-sudo apt install xutils-dev libx11-dev libxext-dev make gcc
+sudo apt install xutils-dev libx11-dev libxext-dev make gcc libpipewire-0.3-dev pkg-config
 git clone https://github.com/tikkel/xdigger.git
 cd xdigger
 xmkmf
@@ -69,12 +74,16 @@ make
 ./xdigger -3 -vert240 -d
 ```
 
-Optional sound: `sudo apt install libfuse2 osspd osspd-pulseaudio`
+`libpipewire-0.3-dev` und `pkg-config` werden für die PipeWire-Soundausgabe
+benötigt. PipeWire ist seit Ubuntu 22.10 der Standard-Soundserver und wird
+von `-sound auto` automatisch bevorzugt.
+
+Legacy sound (optional, für OSS-Emulation): `sudo apt install libfuse2 osspd osspd-pulseaudio`
 
 ### CachyOS / Arch
 
 ```bash
-sudo pacman -S --needed base-devel imake libx11 libxext
+sudo pacman -S --needed base-devel imake libx11 libxext pipewire
 git clone https://github.com/tikkel/xdigger.git
 cd xdigger
 xmkmf
@@ -82,7 +91,12 @@ make
 ./xdigger -3 -vert240 -d
 ```
 
-Optional sound: `sudo pacman -S osspd osspd-pulseaudio`
+Das Paket `pipewire` enthält die Header (`libpipewire-0.3`) und wird für die
+PipeWire-Soundausgabe benötigt. `pkg-config` (`pkgconf`) ist Teil von
+`base-devel`. Auf CachyOS/Arch ist PipeWire bereits der Standard-Soundserver
+und wird von `-sound auto` automatisch bevorzugt.
+
+Legacy sound (optional, für OSS-Emulation): `sudo pacman -S osspd osspd-pulseaudio`
 
 ### System install/uninstall (both distributions)
 
@@ -93,41 +107,37 @@ make uninstall
 make uninstall.man
 ```
 
-<hr>
+## Levels created by ##
 
-Levels created by:<br>
- 1 Heiko Schade
- 2 Heiko Schade
- 3 Heiko Schade
- 4 Martin Guth
- 5 Martin Guth
- 6 Martin Guth
- 7
- 8
- 9
-10
-11
-12
-13 ?2
-14
-15 Heiko Schade
-16 Thomas Carstens
-17 Alexander Lang
-18
-19 Alexander Lang
-20
-21 Alexander Lang
-22 Martin Guth
-23
-24 Alexander Lang
-25 Alexander Lang
-26 Martin Guth
-27 Martin Guth
-28
-29 Alexander Lang
-30 Alexander Lang
-
-
-Original programmed by:<br>
-Alexander Lang (lang@mueritz-comp.de)<br>
-Jan Fricke (fricke@rz.uni-greifswald.de) (KC85-sound emulation)<br>
+| Level | Autor |
+| ---: | :--- |
+| 1 | Heiko Schade |
+| 2 | Heiko Schade |
+| 3 | Heiko Schade |
+| 4 | Martin Guth |
+| 5 | Martin Guth |
+| 6 | Martin Guth |
+| 7 | — |
+| 8 | — |
+| 9 | — |
+| 10 | — |
+| 11 | — |
+| 12 | — |
+| 13 | ?2 |
+| 14 | — |
+| 15 | Heiko Schade |
+| 16 | Thomas Carstens |
+| 17 | Alexander Lang |
+| 18 | — |
+| 19 | Alexander Lang |
+| 20 | — |
+| 21 | Alexander Lang |
+| 22 | Martin Guth |
+| 23 | — |
+| 24 | Alexander Lang |
+| 25 | Alexander Lang |
+| 26 | Martin Guth |
+| 27 | Martin Guth |
+| 28 | — |
+| 29 | Alexander Lang |
+| 30 | Alexander Lang |

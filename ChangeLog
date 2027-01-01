@@ -1,3 +1,26 @@
+27/01/01
+  - added native PipeWire sound output (SD_PIPEWIRE)
+  - option -sound pipewire and --pipewire to select it explicitly
+  - SD_AUTO now prefers PipeWire over DSP/AUDIO/NAS/XBell
+  - low-latency playback: 256-sample quantum (~5.8 ms @ 44.1 kHz)
+    via PW_KEY_NODE_LATENCY, realtime process callback, ring buffer
+  - fixed NAS argument parser bug (missing else-branch when
+    SOUND_NAS is not defined)
+  - all Check_* functions now abort early when another sound
+    backend is already active (defensive guard)
+  - KC85 sound synthesis now KC85-faithful (Fill_TonBuffer rewritten):
+      * N interrupts = N-1 half-waves (matches flip-flop DC start)
+      * ISR latency model: count = ceil(12/tc) half-waves per TC
+        (CTC may fire again before ISR reconfigures)
+      * exact floating-point time accumulation (no integer drift)
+      * step: 1 half-wave (brighter click), was 2
+      * stone: 19 TCs (255, 256, 1..17), was 20
+      * diamond: 63 TCs (64..2), was 64
+  - fixed .au encoding tag in Create_SND_Header (1=ulaw -> 2=linear PCM);
+    generated audio files now play correctly with rplay, sox, ffplay
+  - README.md text updated for PipeWire; build instructions
+    now install libpipewire-0.3-dev / pipewire
+
 22/11/07
   - fixed a lot of compiler warnings
 

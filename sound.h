@@ -37,6 +37,7 @@ extern char ton_buffer[3][2000];
 #define SD_XBELL 3
 #define SD_RPLAY 4
 #define SD_NAS   5
+#define SD_PIPEWIRE 6
 
 #define CPU_FREQ_KC85_2   1750000   //CPU-Takt KC85/2
 #define CPU_FREQ_KC85_3   1750000   //CPU-Takt KC85/3

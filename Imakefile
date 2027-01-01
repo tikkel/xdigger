@@ -16,7 +16,14 @@ RPLAYLIB = -lrplay
 #ifdef SOUND_NAS
 NASLIB = -laudio -lm
 #endif
+#ifdef SOUND_PIPEWIRE
+PIPEWIRE_CFLAGS := $(shell pkg-config --cflags libpipewire-0.3)
+PIPEWIRE_LIBS   := $(shell pkg-config --libs libpipewire-0.3)
+INCLUDES        = $(PIPEWIRE_CFLAGS)
+LOCAL_LIBRARIES = $(XLIB) $(PIPEWIRE_LIBS) -lpthread $(RPLAYLIB) $(NASLIB)
+#else
 LOCAL_LIBRARIES = $(XLIB) $(RPLAYLIB) $(NASLIB)
+#endif
 
   SRCS = xdigger.c drawtext.c drawpixmaps.c title.c runlevels.c highscore.c \
          icon.c sound.c
